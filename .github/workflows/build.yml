@@ -1,0 +1,88 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Prepare linker
+        shell: bash
+        run: |
+          # git bash ships its own link.exe, which shadows the MSVC linker rustc needs
+          rm -f /usr/bin/link.exe
+          which -a link.exe || true
+
+      - name: Install TypeScript and build the web client
+        shell: bash
+        run: |
+          set -e
+          npm install -g typescript@5
+          tsc
+          ls -l www/static/lib.js
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml', 'Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Build
+        shell: bash
+        run: cargo build --release --verbose
+
+      - name: Package
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          cp target/release/penpad.exe dist/
+          cp README.md LICENSE NOTICE dist/
+          cd dist
+          7z a -tzip ../penpad-windows-x64.zip ./* > /dev/null
+          cd ..
+          ls -l penpad-windows-x64.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: penpad-windows-x64
+          path: penpad-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: penpad-windows-x64.zip
+          generate_release_notes: true

@@ -1,0 +1,15 @@
+Penpad
+
+This project is a fork of Weylus 0.11.4 by H-M-H (https://github.com/H-M-H/Weylus).
+
+Copyright (C) 2020-Present H-M-H
+
+Weylus is licensed under the GNU Affero General Public License, version 3 or later.
+Contributed work to Weylus is licensed under the 3-Clause BSD License, see CONTRIBUTORS.
+
+Penpad is distributed under the GNU Affero General Public License, version 3 or later
+(AGPL-3.0-or-later), the same licence as Weylus. The full licence text is in LICENSE.
+
+Changes made for this fork: the project was renamed to Penpad, Windows pen input with pressure and
+tilt was added through the Windows pointer injection API, and the build workflow was rewritten for
+GitHub Actions on windows-latest. See the README for details.

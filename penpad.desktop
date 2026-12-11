@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Penpad
+Comment=Use your phone or tablet as a pressure-sensitive pen tablet.
+TryExec=penpad
+Exec=penpad
+Terminal=false
+Icon=input-tablet
+Categories=Office;Graphics;Education;Presentation;
